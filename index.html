@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monty Hall Game</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  background: linear-gradient(135deg,#1d3557,#457b9d);
+  color:white;
+  text-align:center;
+}
+
+h1 {margin-top:20px;}
+
+.doors {
+  display:flex;
+  justify-content:center;
+  margin-top:40px;
+  gap:20px;
+}
+
+.door {
+  width:100px;
+  height:180px;
+  perspective:1000px;
+  cursor:pointer;
+}
+
+.inner {
+  width:100%;
+  height:100%;
+  position:relative;
+  transition: transform 0.8s;
+  transform-style: preserve-3d;
+}
+
+.open .inner {
+  transform: rotateY(180deg);
+}
+
+.front, .back {
+  position:absolute;
+  width:100%;
+  height:100%;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:30px;
+  backface-visibility:hidden;
+}
+
+.front {
+  background:#8b4513;
+}
+
+.back {
+  background:#ddd;
+  color:black;
+  transform: rotateY(180deg);
+}
+
+button {
+  margin:10px;
+  padding:10px 20px;
+  border:none;
+  border-radius:8px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+.stats {
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎯 Monty Hall</h1>
+<p id="msg">Обери двері</p>
+
+<div class="doors">
+  <div class="door" onclick="pick(0)">
+    <div class="inner">
+      <div class="front">1</div>
+      <div class="back"></div>
+    </div>
+  </div>
+  <div class="door" onclick="pick(1)">
+    <div class="inner">
+      <div class="front">2</div>
+      <div class="back"></div>
+    </div>
+  </div>
+  <div class="door" onclick="pick(2)">
+    <div class="inner">
+      <div class="front">3</div>
+      <div class="back"></div>
+    </div>
+  </div>
+</div>
+
+<div>
+<button onclick="stay()">ЗАЛИШИТИ</button>
+<button onclick="swap()">ЗМІНИТИ</button>
+<button onclick="newGame()">НОВА ГРА</button>
+</div>
+
+<div class="stats">
+<p>Змінив і виграв: <span id="ws">0</span></p>
+<p>Не змінив і виграв: <span id="wn">0</span></p>
+<p>Всього: <span id="t">0</span></p>
+</div>
+
+<script>
+let prize, choice=null, opened=null, done=false;
+let stats={ws:0, wn:0, t:0};
+
+function newGame(){
+  prize=Math.floor(Math.random()*3);
+  choice=null; opened=null; done=false;
+  document.getElementById("msg").innerText="Обери двері";
+
+  let doors=document.querySelectorAll(".door");
+  doors.forEach((d,i)=>{
+    d.classList.remove("open");
+    d.querySelector(".front").innerText=i+1;
+    d.querySelector(".back").innerText="";
+  });
+}
+
+function pick(i){
+  if(choice!==null) return;
+  choice=i;
+  openGoat();
+}
+
+function openGoat(){
+  let doors=document.querySelectorAll(".door");
+  for(let i=0;i<3;i++){
+    if(i!==choice && i!==prize){
+      doors[i].classList.add("open");
+      doors[i].querySelector(".back").innerText="🐐";
+      opened=i;
+      break;
+    }
+  }
+  document.getElementById("msg").innerText="Змінити чи залишити?";
+}
+
+function stay(){
+  if(done || choice===null) return;
+  finish(choice,false);
+}
+
+function swap(){
+  if(done || choice===null) return;
+  for(let i=0;i<3;i++){
+    if(i!==choice && i!==opened){
+      finish(i,true);
+      break;
+    }
+  }
+}
+
+function finish(finalChoice, switched){
+  done=true;
+  let doors=document.querySelectorAll(".door");
+
+  doors.forEach((d,i)=>{
+    d.classList.add("open");
+    d.querySelector(".back").innerText=(i===prize)?"🚗":"🐐";
+  });
+
+  stats.t++;
+
+  if(finalChoice===prize){
+    document.getElementById("msg").innerText="🎉 Виграш!";
+    if(switched) stats.ws++; else stats.wn++;
+  } else {
+    document.getElementById("msg").innerText="😢 Програш";
+  }
+
+  updateStats();
+}
+
+function updateStats(){
+  document.getElementById("ws").innerText=stats.ws;
+  document.getElementById("wn").innerText=stats.wn;
+  document.getElementById("t").innerText=stats.t;
+}
+
+newGame();
+</script>
+
+</body>
+</html>
